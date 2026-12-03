@@ -68,6 +68,28 @@ while IFS= read -r file; do
 	fi
 done < "${PROJECT_DIR}/.ci/win/dll_list_qt${QT_MAJOR_VERSION:?}.txt"
 
+if [[ "${QT_MAJOR_VERSION}" = "5" ]]; then
+	shopt -s nullglob
+	for library in libcrypto libssl; do
+		matching_dlls=("${MXE_LIB}/bin/${library}-*-x64.dll")
+		if [[ ${#matching_dlls[@]} -ne 1 ]]; then
+			print_fatal "Expected one ${library} DLL in ${MXE_LIB}/bin, found ${#matching_dlls[@]}"
+		fi
+		cp "${matching_dlls[0]}" pkg-zip/MediaElch/
+	done
+	shopt -u nullglob
+elif [[ "${QT_MAJOR_VERSION}" = "6" ]]; then
+	shopt -s nullglob
+	for library in icuin icuuc icudt; do
+		matching_dlls=("${MXE_LIB}/bin/${library}"*.dll)
+		if [[ ${#matching_dlls[@]} -ne 1 ]]; then
+			print_fatal "Expected one ${library} DLL in ${MXE_LIB}/bin, found ${#matching_dlls[@]}"
+		fi
+		cp "${matching_dlls[0]}" pkg-zip/MediaElch/
+	done
+	shopt -u nullglob
+fi
+
 mkdir -p pkg-zip/MediaElch/sqldrivers
 cp "${MXE_LIB}/qt${QT_MAJOR_VERSION}/plugins/sqldrivers/qsqlite.dll" pkg-zip/MediaElch/sqldrivers
 
