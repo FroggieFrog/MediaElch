@@ -1,0 +1,23 @@
+app-id: com.kvibes.MediaElch
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: MediaElch
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=host
+modules:
+  - name: mediaelch
+    buildsystem: simple
+    build-commands:
+      - cp -a usr/. ${FLATPAK_DEST}/
+      - mv ${FLATPAK_DEST}/share/applications/MediaElch.desktop ${FLATPAK_DEST}/share/applications/com.kvibes.MediaElch.desktop
+      - sed -i 's/MediaElch.desktop/com.kvibes.MediaElch.desktop/' ${FLATPAK_DEST}/share/metainfo/com.kvibes.MediaElch.metainfo.xml
+      - install -Dm0644 ${FLATPAK_DEST}/share/pixmaps/MediaElch.png ${FLATPAK_DEST}/share/icons/hicolor/128x128/apps/MediaElch.png
+    sources:
+      - type: dir
+        path: ../../build/linux/appdir

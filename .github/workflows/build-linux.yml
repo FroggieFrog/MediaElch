@@ -1,0 +1,48 @@
+name: Linux build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    name: Linux AppImage and Flatpak
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Linux release
+        run: ./.ci/linux/build_linux_release_in_docker.sh
+
+      - name: Package Linux AppImage
+        run: ./.ci/linux/package_linux_appimage_in_docker.sh
+
+      - name: Upload Linux AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaElch-Linux-AppImage
+          path: MediaElch_linux_*.AppImage
+          if-no-files-found: error
+
+      - name: Build Linux Flatpak bundle
+        working-directory: .ci/flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          mkdir -p ../../build/linux/flatpak
+          flatpak-builder --user --install-deps-from=flathub --force-clean --state-dir=../../build/linux/flatpak/state --repo=../../build/linux/flatpak/repo ../../build/linux/flatpak/build com.kvibes.MediaElch.yml
+          flatpak build-bundle ../../build/linux/flatpak/repo ../../MediaElch_linux.flatpak com.kvibes.MediaElch
+
+      - name: Upload Linux Flatpak artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaElch-Linux-Flatpak
+          path: MediaElch_linux.flatpak
+          if-no-files-found: error
