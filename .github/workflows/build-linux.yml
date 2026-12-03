@@ -27,7 +27,7 @@ jobs:
         run: ./.ci/linux/package_linux_appimage_in_docker.sh
 
       - name: Upload Linux AppImage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MediaElch-Linux-AppImage
           path: MediaElch_linux_*.AppImage
@@ -44,7 +44,7 @@ jobs:
           flatpak build-bundle ../../build/linux/flatpak/repo ../../MediaElch_linux.flatpak com.kvibes.MediaElch
 
       - name: Upload Linux Flatpak artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MediaElch-Linux-Flatpak
           path: MediaElch_linux.flatpak

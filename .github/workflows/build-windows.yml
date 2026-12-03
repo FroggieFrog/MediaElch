@@ -31,7 +31,7 @@ jobs:
         run: ./.ci/win/package_windows_qt${{ matrix.qt }}_in_docker.sh
 
       - name: Upload Windows Qt${{ matrix.qt }} artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: MediaElch-Windows-Qt${{ matrix.qt }}
           path: MediaElch_win_Qt${{ matrix.qt }}_*.zip
