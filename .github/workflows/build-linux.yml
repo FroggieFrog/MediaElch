@@ -15,7 +15,10 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Build Linux release
         run: ./.ci/linux/build_linux_release_in_docker.sh

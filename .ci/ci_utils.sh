@@ -42,9 +42,15 @@ gather_project_and_system_details() {
 		GIT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 	fi
 
-	GIT_VERSION_FULL=$(git describe --abbrev=12 | sed -e 's/-g.*$// ; s/^v//') # Format: 2.4.3-123
-	GIT_VERSION=${GIT_VERSION_FULL//-/.}                                       # Format: 2.4.3
-	GIT_REVISION=${GIT_VERSION_FULL//*-/}                                      # Format: 123
+	if [[ -n "$(git tag --merged HEAD --list)" ]] && GIT_VERSION_FULL=$(git describe --tags --abbrev=12 2>/dev/null); then
+		GIT_VERSION_FULL=$(echo "${GIT_VERSION_FULL}" | sed -e 's/-g.*$// ; s/^v//') # Format: 2.4.3-123
+		GIT_VERSION=${GIT_VERSION_FULL//-/.}                                          # Format: 2.4.3
+		GIT_REVISION=${GIT_VERSION_FULL//*-/}                                         # Format: 123
+	else
+		GIT_VERSION_FULL=$(sed -ne 's/.*AppVersionFullStr[^\"]*"\(.*\)";.*/\1/p' Version.h)
+		GIT_VERSION="${GIT_VERSION_FULL}"
+		GIT_REVISION="0"
+	fi
 	GIT_DATE=$(git --git-dir=".git" show --no-patch --pretty="%ci")
 	if [ -z ${OS_NAME-} ] || [ ${OS_NAME-} = "Linux" ]; then
 		GIT_DATE_FORMATTED=$(date -u +"%Y-%m-%dT%H:%M:%S%z" --date="${GIT_DATE}")
